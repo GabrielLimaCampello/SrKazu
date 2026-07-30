@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SrKazu — Gold Edge Visualizer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <section class="stage-wrap" id="stageWrap">
+      <canvas id="visualizer" width="1920" height="1080" aria-label="Visualizer de áudio"></canvas>
+      <video id="backgroundVideo" muted loop playsinline hidden></video>
+      <div class="drop-hint" id="dropHint">Solte aqui áudio, capa ou fundo</div>
+    </section>
+
+    <aside class="panel" id="panel">
+      <div class="brand-row">
+        <div>
+          <p class="eyebrow">SRKAZU VISUAL LAB</p>
+          <h1>Gold Edge Visualizer</h1>
+        </div>
+        <button class="icon-btn" id="hidePanelBtn" title="Ocultar painel">×</button>
+      </div>
+
+      <div class="status" id="status">Carregue uma música para começar.</div>
+
+      <div class="grid two">
+        <label class="file-btn">🎵 Música
+          <input id="audioInput" type="file" accept="audio/*" />
+        </label>
+        <label class="file-btn">🖼️ Capa
+          <input id="coverInput" type="file" accept="image/*" />
+        </label>
+        <label class="file-btn">🌌 Fundo
+          <input id="backgroundInput" type="file" accept="image/*,video/*" />
+        </label>
+        <button id="clearBackgroundBtn">Limpar fundo</button>
+      </div>
+
+      <div class="grid two">
+        <label>Título
+          <input id="titleInput" type="text" value="MONTAGEM REBOLA" maxlength="80" />
+        </label>
+        <label>Artista
+          <input id="artistInput" type="text" value="ATLXS, DJ FKU" maxlength="80" />
+        </label>
+      </div>
+
+      <div class="grid three">
+        <label>Cor principal
+          <input id="colorInput" type="color" value="#ffb52e" />
+        </label>
+        <label>Cor clara
+          <input id="highlightInput" type="color" value="#fff1b0" />
+        </label>
+        <label>Cor de acento
+          <input id="accentInput" type="color" value="#ff5b24" />
+        </label>
+      </div>
+
+      <label>Sensibilidade do grave <output id="sensitivityOut">1.45</output>
+        <input id="sensitivityInput" type="range" min="0.4" max="3" step="0.05" value="1.45" />
+      </label>
+
+      <label>Suavização <output id="smoothingOut">0.82</output>
+        <input id="smoothingInput" type="range" min="0.2" max="0.98" step="0.01" value="0.82" />
+      </label>
+
+      <label>Intensidade das bordas <output id="borderOut">1.00</output>
+        <input id="borderInput" type="range" min="0" max="2" step="0.05" value="1" />
+      </label>
+
+      <label>Escurecer fundo <output id="dimOut">0.36</output>
+        <input id="dimInput" type="range" min="0" max="0.85" step="0.01" value="0.36" />
+      </label>
+
+      <div class="checks">
+        <label><input id="particlesToggle" type="checkbox" checked /> Partículas</label>
+        <label><input id="miniBarsToggle" type="checkbox" checked /> Mini equalizadores</label>
+        <label><input id="beatZoomToggle" type="checkbox" checked /> Zoom no kick</label>
+        <label><input id="showTextToggle" type="checkbox" checked /> Texto</label>
+      </div>
+
+      <div class="transport">
+        <button class="primary" id="playBtn">▶ Reproduzir</button>
+        <button id="restartBtn">↺ Reiniciar</button>
+        <button id="fullscreenBtn">⛶ Tela cheia</button>
+      </div>
+
+      <div class="record-row">
+        <button class="record" id="recordBtn">● Gravar WebM</button>
+        <button id="stopRecordBtn" disabled>■ Encerrar</button>
+      </div>
+
+      <p class="help">Atalhos: <kbd>Espaço</kbd> reproduzir/pausar · <kbd>F</kbd> tela cheia · <kbd>H</kbd> ocultar controles. A gravação interna funciona melhor no Chrome/Edge.</p>
+
+      <audio id="audio" preload="metadata"></audio>
+    </aside>
+
+    <button class="show-panel" id="showPanelBtn" hidden>⚙ Controles</button>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
