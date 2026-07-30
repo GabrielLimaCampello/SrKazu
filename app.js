@@ -13,8 +13,6 @@
     coverInput: document.getElementById('coverInput'),
     backgroundInput: document.getElementById('backgroundInput'),
     clearBackgroundBtn: document.getElementById('clearBackgroundBtn'),
-    titleInput: document.getElementById('titleInput'),
-    artistInput: document.getElementById('artistInput'),
     colorInput: document.getElementById('colorInput'),
     highlightInput: document.getElementById('highlightInput'),
     accentInput: document.getElementById('accentInput'),
@@ -29,7 +27,6 @@
     particlesToggle: document.getElementById('particlesToggle'),
     miniBarsToggle: document.getElementById('miniBarsToggle'),
     beatZoomToggle: document.getElementById('beatZoomToggle'),
-    showTextToggle: document.getElementById('showTextToggle'),
     playBtn: document.getElementById('playBtn'),
     restartBtn: document.getElementById('restartBtn'),
     fullscreenBtn: document.getElementById('fullscreenBtn'),
@@ -344,8 +341,8 @@
     const W = canvas.width;
     const H = canvas.height;
     const pulse = ui.beatZoomToggle.checked ? 1 + bassSmooth * .022 + beatPulse * .018 : 1;
-    const coverSize = 710;
-    const coverX = 112;
+    const coverSize = 620;
+    const coverX = (W - coverSize) / 2;
     const coverY = (H - coverSize) / 2;
 
     ctx.save();
@@ -356,9 +353,9 @@
     ctx.translate(-centerX, -centerY);
 
     ctx.shadowColor = rgba(ui.colorInput.value, .65);
-    ctx.shadowBlur = 38 + bassSmooth * 38 + beatPulse * 25;
-    ctx.fillStyle = 'rgba(0,0,0,.32)';
-    roundRectPath(coverX - 5, coverY - 5, coverSize + 10, coverSize + 10, 5);
+    ctx.shadowBlur = 42 + bassSmooth * 40 + beatPulse * 28;
+    ctx.fillStyle = 'rgba(0,0,0,.34)';
+    roundRectPath(coverX - 10, coverY - 10, coverSize + 20, coverSize + 20, 8);
     ctx.fill();
     ctx.shadowBlur = 0;
 
@@ -372,73 +369,32 @@
       ctx.fillStyle = grad;
       ctx.fillRect(coverX, coverY, coverSize, coverSize);
       ctx.fillStyle = rgba(ui.highlightInput.value, .9);
-      ctx.font = '900 80px Arial Black, Impact, sans-serif';
+      ctx.font = '900 72px Arial Black, Impact, sans-serif';
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.fillText('SUA CAPA', coverX + coverSize / 2, coverY + coverSize / 2);
     }
 
+    const frameGrad = ctx.createLinearGradient(coverX, coverY, coverX + coverSize, coverY + coverSize);
+    frameGrad.addColorStop(0, rgba(ui.highlightInput.value, .95));
+    frameGrad.addColorStop(.5, rgba(ui.colorInput.value, .55));
+    frameGrad.addColorStop(1, rgba(ui.accentInput.value, .85));
+    ctx.strokeStyle = frameGrad;
+    ctx.lineWidth = 4 + bassSmooth * 2.5;
+    ctx.shadowColor = ui.colorInput.value;
+    ctx.shadowBlur = 18 + bassSmooth * 16;
+    ctx.strokeRect(coverX, coverY, coverSize, coverSize);
+
     const shine = ctx.createLinearGradient(coverX, coverY, coverX + coverSize, coverY + coverSize);
     shine.addColorStop(0, 'rgba(255,255,255,.24)');
-    shine.addColorStop(.32, 'rgba(255,255,255,0)');
-    shine.addColorStop(1, rgba(ui.colorInput.value, .15));
+    shine.addColorStop(.3, 'rgba(255,255,255,0)');
+    shine.addColorStop(1, rgba(ui.colorInput.value, .16));
     ctx.fillStyle = shine;
     ctx.fillRect(coverX, coverY, coverSize, coverSize);
     ctx.restore();
-
-    if (!ui.showTextToggle.checked) return;
-    const textX = 875;
-    const maxWidth = 920;
-    const title = (ui.titleInput.value || 'SEM TÍTULO').trim().toUpperCase();
-    const artist = (ui.artistInput.value || 'ARTISTA').trim().toUpperCase();
-    const lines = wrapTitle(title, 15);
-    const fontSize = lines.length > 2 ? 112 : 132;
-    const lineHeight = fontSize * .82;
-    const totalH = lines.length * lineHeight + 95;
-    let textY = H / 2 - totalH / 2 + fontSize * .72;
-
-    ctx.save();
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.font = `950 ${fontSize}px Arial Black, Impact, sans-serif`;
-    ctx.lineJoin = 'round';
-    for (const line of lines) {
-      ctx.strokeStyle = 'rgba(40,20,6,.72)';
-      ctx.lineWidth = 18;
-      ctx.strokeText(line, textX, textY, maxWidth);
-      ctx.fillStyle = ui.highlightInput.value;
-      ctx.shadowColor = rgba(ui.colorInput.value, .5);
-      ctx.shadowBlur = 20 + bassSmooth * 18;
-      ctx.fillText(line, textX, textY, maxWidth);
-      textY += lineHeight;
-    }
-
-    ctx.shadowBlur = 14;
-    ctx.font = `900 58px Arial Narrow, Impact, sans-serif`;
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = '#3c260d';
-    ctx.strokeText(artist, textX + 4, textY + 16, maxWidth);
-    ctx.fillStyle = ui.colorInput.value;
-    ctx.fillText(artist, textX + 4, textY + 16, maxWidth);
-    ctx.restore();
   }
 
-  function wrapTitle(text, preferredLength) {
-    const words = text.split(/\s+/).filter(Boolean);
-    const lines = [];
-    let line = '';
-    for (const word of words) {
-      const trial = line ? `${line} ${word}` : word;
-      if (trial.length > preferredLength && line) {
-        lines.push(line);
-        line = word;
-      } else {
-        line = trial;
-      }
-    }
-    if (line) lines.push(line);
-    if (lines.length > 3) return [lines.slice(0, 2).join(' '), lines.slice(2).join(' ')];
-    return lines;
-  }
+  function wrapTitle(text, preferredLength) { return [text]; }
 
   function drawVignetteAndFlash() {
     const W = canvas.width;
@@ -503,7 +459,6 @@
 
   function setPanelHidden(hidden) {
     document.body.classList.toggle('panel-hidden', hidden);
-    ui.showPanelBtn.hidden = !hidden;
   }
 
   function loadImageFile(file, target) {
@@ -598,9 +553,8 @@
     const blob = new Blob(recordChunks, { type: recorder.mimeType || 'video/webm' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const safeTitle = (ui.titleInput.value || 'visualizer').replace(/[^a-z0-9_-]+/gi, '_');
     a.href = url;
-    a.download = `${safeTitle}_SrKazu_Visualizer.webm`;
+    a.download = `SrKazu_Gold_Edge_Visualizer_V2.webm`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -681,5 +635,7 @@
     objectUrls.forEach(url => URL.revokeObjectURL(url));
   });
 
+
+  if (window.innerWidth <= 900) setPanelHidden(true);
   requestAnimationFrame(render);
 })();
